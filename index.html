@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Psicología del Color — Mercados I</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #388bfd;
+      --success: #3fb950;
+      --border: #30363d;
+      --r: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+    .screen { display: none; width: 100%; max-width: 460px; animation: fadeUp .3s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px 22px;
+    }
+
+    /* ── Welcome ── */
+    .welcome-logo {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .welcome-logo span {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+    }
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+      background: linear-gradient(120deg, #58a6ff, #bc8cff, #ff7b72);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 26px;
+    }
+    .pills {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 4px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 15px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+      margin-bottom: 4px;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .err { color: #ff7b72; font-size: .8rem; margin-bottom: 12px; min-height: 18px; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1f6feb, #388bfd);
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31,111,235,.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── Progress ── */
+    .prog-wrap { margin-bottom: 16px; }
+    .prog-top { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-bottom: 7px; }
+    .prog-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg,#1f6feb,#388bfd); border-radius: 2px; transition: width .35s ease; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 11px;
+      background: rgba(88,166,255,.13);
+      border: 1px solid rgba(88,166,255,.25);
+      border-radius: 20px;
+      font-size: .72rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    /* ── Color options ── */
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .color-opt {
+      border: 2.5px solid transparent;
+      border-radius: 11px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color .15s, transform .1s;
+      background: var(--surface2);
+    }
+    .color-opt:active { transform: scale(.96); }
+    .color-opt.selected { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+    .color-swatch { width: 100%; height: 80px; }
+    .color-lbl { text-align: center; padding: 9px 4px; font-size: .85rem; font-weight: 500; }
+
+    /* ── Brand palette ── */
+    .palette-strip {
+      display: flex;
+      height: 100px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .palette-strip div { flex: 1; }
+
+    /* ── Brand options ── */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .brand-opt {
+      padding: 13px 8px;
+      background: var(--surface2);
+      border: 2.5px solid transparent;
+      border-radius: 9px;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .15s, background .15s;
+    }
+    .brand-opt:hover { background: #2d333b; }
+    .brand-opt.selected { border-color: var(--accent); background: rgba(56,139,253,.12); }
+
+    /* ── Nav row ── */
+    .nav-row { display: flex; gap: 8px; }
+    .btn-next {
+      flex: 1;
+      padding: 13px;
+      background: linear-gradient(135deg,#1f6feb,#388bfd);
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-next:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Transition / Done ── */
+    .center-card { text-align: center; }
+    .big-icon { font-size: 3.2rem; margin-bottom: 16px; }
+    .center-card h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    .center-card p { color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+    .done-h2 { color: var(--success); }
+  </style>
+</head>
+<body>
+
+<!-- ── Welcome ── -->
+<div class="screen active" id="s-welcome">
+  <div class="card">
+    <div class="welcome-logo">
+      <span style="background:#1877F2"></span>
+      <span style="background:#E50914"></span>
+      <span style="background:#1DB954"></span>
+      <span style="background:#FFC72C"></span>
+      <span style="background:#FF9900"></span>
+    </div>
+    <h1>Psicología del Color</h1>
+    <p class="subtitle">Mercados I — Actividad en vivo</p>
+    <div class="pills">
+      <span class="pill">2 secciones</span>
+      <span class="pill">11 preguntas</span>
+      <span class="pill">~5 minutos</span>
+    </div>
+    <input type="text" id="inp-name" placeholder="Tu nombre completo" maxlength="50" autocomplete="off"
+           onkeydown="if(event.key==='Enter') startQuiz()">
+    <div class="err" id="err-name"></div>
+    <button class="btn-primary" onclick="startQuiz()">Comenzar →</button>
+  </div>
+</div>
+
+<!-- ── Quiz ── -->
+<div class="screen" id="s-quiz">
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span>Sección 1: Psicología del Color</span>
+      <span id="quiz-counter">1 / 5</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="quiz-fill" style="width:20%"></div></div>
+  </div>
+  <div class="card">
+    <div class="badge">Quiz de Colores</div>
+    <div class="q-text" id="quiz-q"></div>
+    <div class="color-grid" id="quiz-opts"></div>
+    <div class="nav-row">
+      <button class="btn-next" id="quiz-next" onclick="nextQuiz()" disabled>Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Transition ── -->
+<div class="screen" id="s-transition">
+  <div class="card center-card">
+    <div class="big-icon">🎨</div>
+    <h2>¡Primera sección lista!</h2>
+    <p>Ahora intenta identificar marcas famosas<br>solo por sus colores.</p>
+    <button class="btn-primary" onclick="startBrands()">Ir a Sección 2 →</button>
+  </div>
+</div>
+
+<!-- ── Brands ── -->
+<div class="screen" id="s-brands">
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span>Sección 2: Adivina la Marca</span>
+      <span id="brand-counter">1 / 6</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="brand-fill" style="width:16.6%"></div></div>
+  </div>
+  <div class="card">
+    <div class="badge">Adivina la Marca</div>
+    <div class="q-text">¿Qué marca usa esta paleta de colores?</div>
+    <div class="palette-strip" id="brand-palette"></div>
+    <div class="brand-grid" id="brand-opts"></div>
+    <div class="nav-row">
+      <button class="btn-next" id="brand-next" onclick="nextBrand()" disabled>Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Done ── -->
+<div class="screen" id="s-done">
+  <div class="card center-card">
+    <div class="big-icon">✅</div>
+    <h2 class="done-h2">¡Listo, gracias!</h2>
+    <p>Tus respuestas fueron enviadas.<br>Sigue los resultados en el proyector.</p>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const QUIZ = [
+  {
+    q: "¿Qué color asocias con CONFIANZA y seguridad?",
+    opts: [
+      { lbl:"Azul",      hex:"#1877F2" },
+      { lbl:"Verde",     hex:"#27AE60" },
+      { lbl:"Rojo",      hex:"#E74C3C" },
+      { lbl:"Gris",      hex:"#95A5A6" }
+    ],
+    correct: 0
+  },
+  {
+    q: "¿Qué color asocias con PELIGRO o urgencia?",
+    opts: [
+      { lbl:"Naranja",   hex:"#E67E22" },
+      { lbl:"Rojo",      hex:"#E74C3C" },
+      { lbl:"Amarillo",  hex:"#F1C40F" },
+      { lbl:"Negro",     hex:"#444" }
+    ],
+    correct: 1
+  },
+  {
+    q: "¿Qué color asocias con NATURALEZA y salud?",
+    opts: [
+      { lbl:"Azul",      hex:"#3498DB" },
+      { lbl:"Amarillo",  hex:"#F1C40F" },
+      { lbl:"Verde",     hex:"#27AE60" },
+      { lbl:"Café",      hex:"#795548" }
+    ],
+    correct: 2
+  },
+  {
+    q: "¿Qué color asocias con LUJO y exclusividad?",
+    opts: [
+      { lbl:"Dorado",    hex:"#D4AC0D" },
+      { lbl:"Morado",    hex:"#8E44AD" },
+      { lbl:"Azul marino",hex:"#1A237E" },
+      { lbl:"Negro",     hex:"#212121" }
+    ],
+    correct: 3
+  },
+  {
+    q: "¿Qué color asocias con ALEGRÍA y energía?",
+    opts: [
+      { lbl:"Rosa",      hex:"#E91E63" },
+      { lbl:"Amarillo",  hex:"#F1C40F" },
+      { lbl:"Naranja",   hex:"#FF5722" },
+      { lbl:"Verde",     hex:"#4CAF50" }
+    ],
+    correct: 1
+  }
+];
+
+const BRANDS = [
+  { name:"Coca-Cola",    colors:["#FF0000","#FFFFFF"],          opts:["Pepsi","Coca-Cola","Red Bull","Fanta"],          correct:1 },
+  { name:"McDonald's",   colors:["#FFC72C","#DA291C"],          opts:["Burger King","KFC","McDonald's","Subway"],       correct:2 },
+  { name:"Spotify",      colors:["#1DB954","#191414"],          opts:["WhatsApp","Xbox","Spotify","Starbucks"],         correct:2 },
+  { name:"Facebook",     colors:["#1877F2","#FFFFFF"],          opts:["Twitter / X","Facebook","LinkedIn","Samsung"],   correct:1 },
+  { name:"Netflix",      colors:["#E50914","#141414"],          opts:["Netflix","YouTube","Amazon Prime","Disney+"],    correct:0 },
+  { name:"Amazon",       colors:["#FF9900","#131921"],          opts:["Alibaba","eBay","Amazon","Wish"],                correct:2 }
+];
+
+// ── State ──
+let uid   = localStorage.getItem('mc_uid') || ('u' + Math.random().toString(36).slice(2,10));
+localStorage.setItem('mc_uid', uid);
+let name  = '';
+let qi    = 0, bi = 0;
+let qAns  = [], bAns = [];
+
+const db  = firebase.database();
+
+// ── Screens ──
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Welcome ──
+function startQuiz() {
+  name = document.getElementById('inp-name').value.trim();
+  const err = document.getElementById('err-name');
+  if (!name) { err.textContent = 'Por favor ingresa tu nombre'; return; }
+  err.textContent = '';
+  show('s-quiz');
+  renderQuiz();
+}
+
+// ── Quiz ──
+function renderQuiz() {
+  const q = QUIZ[qi];
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-counter').textContent = `${qi+1} / ${QUIZ.length}`;
+  document.getElementById('quiz-fill').style.width = `${((qi+1)/QUIZ.length)*100}%`;
+  document.getElementById('quiz-next').disabled = qAns[qi] === undefined;
+
+  const el = document.getElementById('quiz-opts');
+  el.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'color-opt' + (qAns[qi] === i ? ' selected' : '');
+    btn.innerHTML = `<div class="color-swatch" style="background:${o.hex}"></div><div class="color-lbl">${o.lbl}</div>`;
+    btn.onclick = () => pickQuiz(i);
+    el.appendChild(btn);
+  });
+}
+
+function pickQuiz(i) {
+  qAns[qi] = i;
+  document.getElementById('quiz-next').disabled = false;
+  document.querySelectorAll('#quiz-opts .color-opt').forEach((b,idx) => b.classList.toggle('selected', idx===i));
+}
+
+function nextQuiz() {
+  qi++;
+  if (qi >= QUIZ.length) { show('s-transition'); }
+  else renderQuiz();
+}
+
+// ── Brands ──
+function startBrands() {
+  show('s-brands');
+  renderBrand();
+}
+
+function renderBrand() {
+  const b = BRANDS[bi];
+  document.getElementById('brand-counter').textContent = `${bi+1} / ${BRANDS.length}`;
+  document.getElementById('brand-fill').style.width = `${((bi+1)/BRANDS.length)*100}%`;
+  document.getElementById('brand-next').disabled = bAns[bi] === undefined;
+  document.getElementById('brand-next').textContent = bi === BRANDS.length-1 ? 'Enviar respuestas ✓' : 'Siguiente →';
+
+  const pal = document.getElementById('brand-palette');
+  pal.innerHTML = '';
+  b.colors.forEach(c => { const d = document.createElement('div'); d.style.background = c; pal.appendChild(d); });
+
+  const opts = document.getElementById('brand-opts');
+  opts.innerHTML = '';
+  b.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'brand-opt' + (bAns[bi] === i ? ' selected' : '');
+    btn.textContent = o;
+    btn.onclick = () => pickBrand(i);
+    opts.appendChild(btn);
+  });
+}
+
+function pickBrand(i) {
+  bAns[bi] = i;
+  document.getElementById('brand-next').disabled = false;
+  document.querySelectorAll('#brand-opts .brand-opt').forEach((b,idx) => b.classList.toggle('selected', idx===i));
+}
+
+function nextBrand() {
+  bi++;
+  if (bi >= BRANDS.length) submit();
+  else renderBrand();
+}
+
+// ── Submit ──
+function submit() {
+  const data = { name, quiz: qAns, brands: bAns, ts: Date.now() };
+  db.ref('responses/' + uid).set(data)
+    .then(() => show('s-done'))
+    .catch(e => alert('Error al enviar. Verifica tu conexión.\n' + e.message));
+}
+</script>
+</body>
+</html>

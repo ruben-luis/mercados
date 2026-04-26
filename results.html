@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados en Vivo — Psicología del Color</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #388bfd;
+      --success: #3fb950;
+      --border: #30363d;
+      --r: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(13,17,23,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(120deg,#58a6ff,#bc8cff,#ff7b72);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex: 1;
+      min-width: 160px;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      background: rgba(63,185,80,.12);
+      border: 1px solid rgba(63,185,80,.3);
+      border-radius: 20px;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .5; transform: scale(.7); }
+    }
+    .count-badge {
+      padding: 5px 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .82rem;
+      color: var(--text);
+    }
+    .count-badge span { font-weight: 700; color: var(--accent); }
+    .btn-clear {
+      padding: 6px 14px;
+      background: rgba(255,123,114,.1);
+      border: 1px solid rgba(255,123,114,.3);
+      border-radius: 8px;
+      color: #ff7b72;
+      font-size: .8rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-clear:hover { background: rgba(255,123,114,.2); }
+
+    /* ── QR panel ── */
+    #qr-panel {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    #qr-code canvas, #qr-code img { border-radius: 6px; }
+    .qr-info { flex: 1; min-width: 180px; }
+    .qr-info h3 { font-size: .9rem; margin-bottom: 4px; }
+    .qr-url {
+      font-size: .75rem;
+      color: var(--muted);
+      word-break: break-all;
+      font-family: monospace;
+      background: var(--surface2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .tab-btn {
+      padding: 13px 22px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Content ── */
+    .tab-content { display: none; padding: 24px; }
+    .tab-content.active { display: block; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Result Card ── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+    }
+    .result-card .qnum {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .result-card .qtext {
+      font-size: .95rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* ── Bar rows ── */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bar-lbl {
+      width: 88px;
+      font-size: .82rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      flex: 1;
+      height: 22px;
+      background: var(--surface2);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+      min-width: 0;
+    }
+    .bar-pct {
+      width: 44px;
+      font-size: .82rem;
+      font-weight: 600;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .bar-check {
+      width: 18px;
+      text-align: center;
+      font-size: .85rem;
+      flex-shrink: 0;
+    }
+    .bar-row.correct .bar-lbl { color: var(--text); font-weight: 600; }
+    .bar-row.correct .bar-pct { color: var(--success); }
+
+    /* ── Brand card extras ── */
+    .brand-pal-mini {
+      display: flex;
+      height: 40px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .brand-pal-mini div { flex: 1; }
+    .brand-name-lbl {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .pct-correct {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--success);
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      background: rgba(63,185,80,.1);
+      border-radius: 20px;
+      border: 1px solid rgba(63,185,80,.25);
+    }
+
+    /* ── Waiting state ── */
+    .waiting {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--muted);
+    }
+    .waiting .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <h1>Psicología del Color — Mercados I</h1>
+  <div class="live-badge"><div class="live-dot"></div>En vivo</div>
+  <div class="count-badge">Respuestas: <span id="count">0</span></div>
+  <button class="btn-clear" onclick="clearData()">🗑 Limpiar datos</button>
+</header>
+
+<!-- ── QR Panel ── -->
+<div id="qr-panel">
+  <div id="qr-code"></div>
+  <div class="qr-info">
+    <h3>Comparte este enlace con los alumnos</h3>
+    <div class="qr-url" id="qr-url">Generando enlace...</div>
+  </div>
+</div>
+
+<!-- ── Tabs ── -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('quiz')">📊 Quiz de Colores</button>
+  <button class="tab-btn" onclick="switchTab('brands')">🏷 Adivina la Marca</button>
+</div>
+
+<!-- ── Quiz Tab ── -->
+<div class="tab-content active" id="tab-quiz">
+  <div id="quiz-waiting" class="waiting">
+    <div class="spinner"></div>
+    <p>Esperando respuestas de los alumnos...</p>
+  </div>
+  <div class="results-grid" id="quiz-results" style="display:none"></div>
+</div>
+
+<!-- ── Brands Tab ── -->
+<div class="tab-content" id="tab-brands">
+  <div id="brands-waiting" class="waiting">
+    <div class="spinner"></div>
+    <p>Esperando respuestas de los alumnos...</p>
+  </div>
+  <div class="results-grid" id="brand-results" style="display:none"></div>
+</div>
+
+<!-- Firebase + QR -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+// ── Same data as index.html ──
+const QUIZ = [
+  { q:"¿Qué color asocias con CONFIANZA y seguridad?",   opts:[{lbl:"Azul",hex:"#1877F2"},{lbl:"Verde",hex:"#27AE60"},{lbl:"Rojo",hex:"#E74C3C"},{lbl:"Gris",hex:"#95A5A6"}],   correct:0 },
+  { q:"¿Qué color asocias con PELIGRO o urgencia?",       opts:[{lbl:"Naranja",hex:"#E67E22"},{lbl:"Rojo",hex:"#E74C3C"},{lbl:"Amarillo",hex:"#F1C40F"},{lbl:"Negro",hex:"#444"}], correct:1 },
+  { q:"¿Qué color asocias con NATURALEZA y salud?",       opts:[{lbl:"Azul",hex:"#3498DB"},{lbl:"Amarillo",hex:"#F1C40F"},{lbl:"Verde",hex:"#27AE60"},{lbl:"Café",hex:"#795548"}], correct:2 },
+  { q:"¿Qué color asocias con LUJO y exclusividad?",      opts:[{lbl:"Dorado",hex:"#D4AC0D"},{lbl:"Morado",hex:"#8E44AD"},{lbl:"Azul marino",hex:"#1A237E"},{lbl:"Negro",hex:"#212121"}], correct:3 },
+  { q:"¿Qué color asocias con ALEGRÍA y energía?",        opts:[{lbl:"Rosa",hex:"#E91E63"},{lbl:"Amarillo",hex:"#F1C40F"},{lbl:"Naranja",hex:"#FF5722"},{lbl:"Verde",hex:"#4CAF50"}], correct:1 }
+];
+const BRANDS = [
+  { name:"Coca-Cola",  colors:["#FF0000","#FFFFFF"],  opts:["Pepsi","Coca-Cola","Red Bull","Fanta"],         correct:1 },
+  { name:"McDonald's", colors:["#FFC72C","#DA291C"],  opts:["Burger King","KFC","McDonald's","Subway"],      correct:2 },
+  { name:"Spotify",    colors:["#1DB954","#191414"],  opts:["WhatsApp","Xbox","Spotify","Starbucks"],        correct:2 },
+  { name:"Facebook",   colors:["#1877F2","#FFFFFF"],  opts:["Twitter / X","Facebook","LinkedIn","Samsung"],  correct:1 },
+  { name:"Netflix",    colors:["#E50914","#141414"],  opts:["Netflix","YouTube","Amazon Prime","Disney+"],   correct:0 },
+  { name:"Amazon",     colors:["#FF9900","#131921"],  opts:["Alibaba","eBay","Amazon","Wish"],               correct:2 }
+];
+
+// ── QR Code ──
+const studentUrl = window.location.href.replace('results.html', 'index.html').split('?')[0];
+document.getElementById('qr-url').textContent = studentUrl;
+new QRCode(document.getElementById('qr-code'), {
+  text: studentUrl, width: 88, height: 88,
+  colorDark: "#000000", colorLight: "#ffffff"
+});
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0 && tab==='quiz') || (i===1 && tab==='brands')));
+  document.getElementById('tab-quiz').classList.toggle('active', tab==='quiz');
+  document.getElementById('tab-brands').classList.toggle('active', tab==='brands');
+}
+
+// ── Firebase listener ──
+const db = firebase.database();
+db.ref('responses').on('value', snap => {
+  const data = snap.val() || {};
+  const all  = Object.values(data);
+  document.getElementById('count').textContent = all.length;
+  if (all.length === 0) return;
+  renderQuizResults(all);
+  renderBrandResults(all);
+});
+
+// ── Stats helpers ──
+function countOpts(all, key, n, numOpts) {
+  const counts = Array(numOpts).fill(0);
+  all.forEach(r => {
+    const v = r[key] && r[key][n];
+    if (v !== undefined && v !== null) counts[v]++;
+  });
+  return counts;
+}
+
+// ── Quiz render ──
+function renderQuizResults(all) {
+  const container = document.getElementById('quiz-results');
+  const waiting   = document.getElementById('quiz-waiting');
+  waiting.style.display = 'none';
+  container.style.display = 'grid';
+  container.innerHTML = '';
+
+  QUIZ.forEach((q, qi) => {
+    const counts = countOpts(all, 'quiz', qi, q.opts.length);
+    const total  = counts.reduce((a,b)=>a+b, 0);
+    const card   = document.createElement('div');
+    card.className = 'result-card';
+
+    card.innerHTML = `
+      <div class="qnum">Pregunta ${qi+1}</div>
+      <div class="qtext">${q.q}</div>
+      ${q.opts.map((o,i) => {
+        const pct = total > 0 ? Math.round(counts[i]/total*100) : 0;
+        const isC = i === q.correct;
+        return `
+          <div class="bar-row ${isC?'correct':''}">
+            <div class="bar-lbl">${o.lbl}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${o.hex}; opacity:${isC?1:.65}"></div>
+            </div>
+            <div class="bar-pct">${pct}%</div>
+            <div class="bar-check">${isC ? '✓' : ''}</div>
+          </div>`;
+      }).join('')}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ── Brand render ──
+function renderBrandResults(all) {
+  const container = document.getElementById('brand-results');
+  const waiting   = document.getElementById('brands-waiting');
+  waiting.style.display = 'none';
+  container.style.display = 'grid';
+  container.innerHTML = '';
+
+  BRANDS.forEach((b, bi) => {
+    const counts     = countOpts(all, 'brands', bi, b.opts.length);
+    const total      = counts.reduce((a,c)=>a+c, 0);
+    const correctPct = total > 0 ? Math.round(counts[b.correct]/total*100) : 0;
+    const card       = document.createElement('div');
+    card.className   = 'result-card';
+
+    card.innerHTML = `
+      <div class="qnum">Marca ${bi+1}</div>
+      <div class="brand-pal-mini">
+        ${b.colors.map(c=>`<div style="background:${c}"></div>`).join('')}
+      </div>
+      <div class="brand-name-lbl">Respuesta correcta: <strong style="color:var(--text)">${b.name}</strong></div>
+      <div class="pct-correct">✓ ${correctPct}% acertó</div>
+      ${b.opts.map((o,i) => {
+        const pct = total > 0 ? Math.round(counts[i]/total*100) : 0;
+        const isC = i === b.correct;
+        return `
+          <div class="bar-row ${isC?'correct':''}">
+            <div class="bar-lbl">${o}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${isC?'#3fb950':'#388bfd'}; opacity:${isC?1:.55}"></div>
+            </div>
+            <div class="bar-pct">${pct}%</div>
+            <div class="bar-check">${isC?'✓':''}</div>
+          </div>`;
+      }).join('')}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ── Clear data ──
+function clearData() {
+  if (confirm('¿Borrar todas las respuestas? Esta acción no se puede deshacer.')) {
+    db.ref('responses').remove()
+      .then(() => { document.getElementById('count').textContent = '0'; })
+      .catch(e => alert('Error: ' + e.message));
+  }
+}
+</script>
+</body>
+</html>
